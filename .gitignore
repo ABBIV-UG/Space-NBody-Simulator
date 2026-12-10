@@ -1,0 +1,16 @@
+# Ignorar ejecutables y archivos compilados de C++
+*.exe
+*.o
+*.obj
+*.out
+
+# Ignorar archivos de datos pesados generados por la simulación
+*.csv
+*.mp4
+
+# Ignorar carpetas temporales de VS Code o compilación
+.vscode/
+build/
+media/
+videos/
+__pycache__/
