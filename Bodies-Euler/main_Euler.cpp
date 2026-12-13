@@ -236,34 +236,8 @@ Asteroide_100.add_Body(All_Bodies);
     
     Output_positions(All_Bodies,100000,"Cuerpos2D_Euler");
 
-    // std::ofstream archivo("Cuerpos.csv");
-    // if (!archivo.is_open()) {
-    //     std::cout << "No se pudo crear el archivo\n";
-    //     return 1;
-    // } 
-    // // x3,y3,vx1,vy1,vx2,vy2,vx3,vy3,vx4,vy4
-    // archivo << "Time,x1,y1,x2,y2,x3,y3\n";
-    // archivo << std::fixed << std::setprecision(12);
-
-    // for( int i = 0; i < 150000 ; i++){
-    //     archivo << i * mars.getStep() << ',' << All_Bodies[0].getPosition_X() << ',' << All_Bodies[0].getPosition_Y() << ','
-    //                                        << All_Bodies[1].getPosition_X() << ',' << All_Bodies[1].getPosition_Y() << ','
-    //                                        << All_Bodies[2].getPosition_X() << ',' << All_Bodies[2].getPosition_Y() << ','
-    //                                        << All_Bodies[3].getPosition_X() << ',' << All_Bodies[3].getPosition_Y() << ',' 
-    //                                        << All_Bodies[4].getPosition_X() << ',' << All_Bodies[4].getPosition_Y() << ',' 
-    //                                        << All_Bodies[5].getPosition_X() << ',' << All_Bodies[5].getPosition_Y() << ',' 
-    //                                        << All_Bodies[6].getPosition_X() << ',' << All_Bodies[6].getPosition_Y() << 
-    //     //  << All_Bodies[4].getPosition_X() << ',' << All_Bodies[4].getPosition_Y() <<  
-    //     '\n';
-        
-
-    //     Time_step(All_Bodies);
-    // }
-
     All_Bodies[0].Show_state();
     All_Bodies[1].Show_state();
     All_Bodies[2].Show_state();
-    // All_Bodies[3].Show_state();
-    // All_Bodies[4].Show_state();
     std::cout << "Ha compilado" << std::endl;
 }

@@ -174,36 +174,34 @@ void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time, st
     std::ofstream archivo(File_name);
     archivo << std::fixed << std::setprecision(Precision);
     if (Output_energy){
-    std::ofstream archivo_energy("Energy.csv");
-    archivo_energy << std::fixed << std::setprecision(Precision);
+        std::ofstream archivo_energy("Energy.csv");
+        archivo_energy << std::fixed << std::setprecision(Precision);
 
-    if (!archivo.is_open()) {
-        std::cout << "No se pudo crear el archivo\n";}
-
-    for( int i = 0; i < Simulation_time ; i++){
-
-        archivo << i * Body_counter[0].getStep();
-        archivo_energy << i * Body_counter[0].getStep() << ',' << Kinetic_energy(Body_counter) << ',' << Potential_energy(Body_counter) << ',' << Kinetic_energy(Body_counter) + Potential_energy(Body_counter) << std::endl;
-        
-        for (int j = 0; j < n ; j++){
-
-            archivo << ',' << Body_counter[j].getPosition_X() << ',' << Body_counter[j].getPosition_Y() ;
+        if (!archivo.is_open() || !archivo_energy.is_open()) {
+            std::cout << "No se pudo crear el archivo\n";
         }
-        archivo << '\n';
-        Time_step(Body_counter);
-    }}
+
+        for( int i = 0; i < Simulation_time ; i++){
+            archivo << i * Body_counter[0].getStep();
+            archivo_energy << i * Body_counter[0].getStep() << ',' << Kinetic_energy(Body_counter) << ',' << Potential_energy(Body_counter) << ',' << Kinetic_energy(Body_counter) + Potential_energy(Body_counter) << std::endl;
+            for (int j = 0; j < n ; j++){
+                archivo << ',' << Body_counter[j].getPosition_X() << ',' << Body_counter[j].getPosition_Y() ;
+            }
+            archivo << '\n';
+            Time_step(Body_counter);
+        }
+        }
     else{
-    if (!archivo.is_open()) {
-        std::cout << "No se pudo crear el archivo\n";}
-
-    for( int i = 0; i < Simulation_time ; i++){
-
-        archivo << i * Body_counter[0].getStep();
-        
-        for (int j = 0; j < n ; j++){
-
-            archivo << ',' << Body_counter[j].getPosition_X() << ',' << Body_counter[j].getPosition_Y() ;
+        if (!archivo.is_open()) {
+            std::cout << "No se pudo crear el archivo\n";
         }
-        archivo << '\n';
-        Time_step(Body_counter);
-    }}}
+        for( int i = 0; i < Simulation_time ; i++){
+            archivo << i * Body_counter[0].getStep();
+            for (int j = 0; j < n ; j++){
+                archivo << ',' << Body_counter[j].getPosition_X() << ',' << Body_counter[j].getPosition_Y() ;
+            }
+            archivo << '\n';
+            Time_step(Body_counter);
+        }
+    }
+}
