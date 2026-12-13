@@ -1,0 +1,209 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,listings,xcolor,float}
+\usepackage[hidelinks]{hyperref}
+\lstset{language=C++, basicstyle=\ttfamily\footnotesize, breaklines=true,
+  frame=single, numbers=left, numberstyle=\tiny, showstringspaces=false,
+  keywordstyle=\color{blue!70!black}, commentstyle=\color{green!40!black},
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {≈}{{$\approx$}}1}
+
+% ---- Completa tus datos ----
+\title{Simulación de cuerpos en el espacio 2D:\\ comparación de integradores numéricos}
+\author{Abraham Heli Viramontes Bermudez\\ \small Universidad de Guanajuato --- Métodos Numéricos}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se simula en dos dimensiones el movimiento de cuerpos bajo atracción gravitatoria y se comparan los métodos de Euler, Runge--Kutta de cuarto orden y Velocity Verlet sobre un mismo sistema, con paso $h=0.3$ hasta $t\approx1000$. El error relativo máximo de la energía fue de $95\%$ con Euler, $5.6\%$ con RK4 y $0.092\%$ con Velocity Verlet. El resultado muestra que, en integraciones largas de sistemas hamiltonianos, la simplecticidad puede pesar más que el orden del método.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+El problema de $N$ cuerpos describe el movimiento de partículas que se atraen gravitatoriamente. Para $N\geq3$ no existe en general una solución cerrada práctica, por lo que se recurre a la integración numérica. La elección del integrador es determinante: pequeños errores en cada paso pueden acumularse hasta producir órbitas sin sentido físico.
+
+\section{Objetivos}
+\begin{itemize}
+  \item Simular un sistema gravitatorio de cuerpos en el plano.
+  \item Comparar los métodos de Euler, RK4 y Velocity Verlet mediante la energía del sistema.
+  \item Explicar las diferencias observadas a partir del carácter simpléctico o no simpléctico de cada método.
+\end{itemize}
+
+\section{Marco teórico}
+\subsection{El problema de $N$ cuerpos}
+La aceleración del cuerpo $i$ es
+\begin{equation}
+  \ddot{\mathbf r}_i = G\sum_{j\neq i} m_j\,\frac{\mathbf r_j-\mathbf r_i}{\|\mathbf r_j-\mathbf r_i\|^3}.
+\end{equation}
+La energía mecánica total, constante en la solución exacta, es
+\begin{equation}
+  E = \underbrace{\sum_i \tfrac12 m_i v_i^2}_{K}
+      \;\underbrace{-\sum_{i<j}\frac{G m_i m_j}{\|\mathbf r_i-\mathbf r_j\|}}_{U}.
+\end{equation}
+
+\subsection{Métodos simplécticos}
+El sistema es hamiltoniano. Su flujo exacto $(q_0,p_0)\mapsto(q(t),p(t))$ es \emph{simpléctico}: su matriz jacobiana $\mathcal{J}$ cumple
+\begin{equation}
+  \mathcal{J}^{\mathsf T}\,\Omega\,\mathcal{J}=\Omega,
+  \qquad
+  \Omega=\begin{pmatrix}0 & I\\ -I & 0\end{pmatrix}.
+\end{equation}
+Geométricamente, preserva las áreas orientadas en el espacio de fases (y con ello el volumen). Un integrador es simpléctico si el mapa de un paso cumple la misma condición. De los tres métodos comparados, solo Velocity Verlet la satisface.
+
+Ser simpléctico \emph{no} significa conservar exactamente la energía. El análisis de error hacia atrás muestra que un integrador simpléctico con paso fijo resuelve casi exactamente un hamiltoniano modificado
+\begin{equation}
+  \tilde H = H + h^2 H_2 + h^4 H_4 + \cdots
+\end{equation}
+(en el caso de Verlet, de orden 2). Como $\tilde H$ se conserva salvo términos muy pequeños durante tiempos muy largos, el error en $H$ oscila con amplitud $\mathcal{O}(h^2)$ sin acumularse \cite{hairer,acta}.
+
+\section{Implementación}
+El programa está escrito en C++. Cada cuerpo se representa con un objeto de la clase \texttt{Bodies}, que se construye con su masa, posición, velocidad y el paso $h$. Antes de integrar se calcula la aceleración inicial de todos los cuerpos y después se generan los datos de la simulación. El programa se compila con el método que se desea evaluar. El programa principal es el siguiente (la ruta del encabezado se abrevió):
+
+\begin{lstlisting}
+#include "Proyecto.hpp"
+
+// "Galaxia espiral": un cuerpo central y 6 brazos de particulas en orbita circular.
+// En la solucion exacta cada particula permanece SIEMPRE a la misma distancia del centro,
+// por lo que cualquier cambio de radio o de energia es error del integrador.
+int main(){
+    const double M_central = 1000.0;
+    const double m_planeta = 1e-3;    // pequeña: casi no se perturban entre sí
+    const double h         = 0.3;     // unos 21 pasos por órbita del planeta interior
+    const int    pasos     = 3334;    // tiempo total ≈ 1000
+    const double PI        = std::acos(-1.0);
+
+    const std::vector<double> radios = {10.0, 16.0, 25.0};
+
+    std::vector<Bodies> All_Bodies;
+    All_Bodies.emplace_back(M_central, 0.0, 0.0, 0.0, 0.0, h);
+
+    for (std::size_t i = 0; i < radios.size(); i++){
+        double r     = radios[i];
+        double theta = 2.0 * PI * i / radios.size();
+        double v     = std::sqrt(M_central / r);   // velocidad circular (G = 1)
+
+        All_Bodies.emplace_back(m_planeta,
+                                r * std::cos(theta),  r * std::sin(theta),
+                               -v * std::sin(theta),  v * std::cos(theta),
+                                h);
+    }
+
+    for (Bodies& body : All_Bodies){
+        body.Inicializate_Acceleration(All_Bodies);
+    }
+
+    // Cambia el nombre según el método con el que compiles
+    Output_positions(All_Bodies, pasos, "Orbitas", 6, true);
+    std::cout << "Ha compilado" << std::endl;
+}
+\end{lstlisting}
+
+\section{Sistema de prueba}
+Se simuló un cuerpo central de masa $M=1000$ y tres partículas de masa $m=10^{-3}$ en órbitas inicialmente circulares de radios $r=10,\,16,\,25$, con $G=1$ y velocidad $v=\sqrt{M/r}$. Los tres métodos usan el mismo paso $h=0.3$ y el mismo tiempo final $t\approx 1000$ ($3334$ pasos). La partícula interior tiene periodo $T=2\pi\sqrt{r^3/M}\approx 6.28$, es decir, unos $21$ pasos por órbita.
+
+Como las partículas casi no interactúan entre sí, cada una debe conservar su radio, y la energía total
+\begin{equation}
+  E = K+U \approx -\sum_{i=1}^{3}\frac{GMm}{2r_i} = -0.10125
+\end{equation}
+debe permanecer constante. Por lo tanto, la variación apreciable de $E$ o de los radios es error numérico.
+
+\section{Resultados y análisis}
+\subsection{Método de Euler}
+\begin{equation}
+  \mathbf{r}_{n+1}=\mathbf{r}_n+h\,\mathbf{v}_n,\qquad
+  \mathbf{v}_{n+1}=\mathbf{v}_n+h\,\mathbf{a}_n .
+\end{equation}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{Euler.png}
+  \caption{Energías con el método de Euler.}
+  \label{fig:euler}
+\end{figure}
+
+La energía total sube de $-0.101$ a $-0.0046$: se pierde el $95\%$ de su magnitud (Figura~\ref{fig:euler}). La causa se ve en un paso desde una órbita circular, donde $\mathbf{v}_n\perp\mathbf{r}_n$ y $\mathbf{a}_n\perp\mathbf{v}_n$:
+\begin{equation}
+  r_{n+1}^2=r_n^2+h^2v_n^2, \qquad v_{n+1}^2=v_n^2+h^2a_n^2 .
+\end{equation}
+La partícula avanza sobre la tangente y termina más lejos del centro, pero además con mayor rapidez. Aumentan a la vez $K$ y $U$, así que se inyecta energía artificial. Las órbitas se abren y se vuelven excéntricas: la partícula interior pasa de $r=10$ a $r\approx 2100$.
+
+La forma escalonada de $E$ se debe a que el error es mayor donde la aceleración es grande. Los saltos coinciden con los picos de $K$, que corresponden a acercamientos al cuerpo central. Al alejarse las partículas, las fuerzas se debilitan y la energía cambia más despacio. Esa aparente estabilización no indica que el método mejore, sino que la órbita original ya se perdió.
+
+\subsection{Método de Runge--Kutta de cuarto orden}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{RK4.png}
+  \caption{Energías con el método RK4.}
+  \label{fig:rk4}
+\end{figure}
+
+RK4 es mucho más preciso por paso (error global $\mathcal{O}(h^4)$), pero no es simpléctico. La energía decrece de forma monótona hasta un error de $5.6\%$ (Figura~\ref{fig:rk4}). Es una \emph{disipación numérica}: actúa como una fricción que no existe en el sistema físico.
+
+El oscilador armónico ilustra el mecanismo. Con $\theta=\omega h$, cada paso de RK4 multiplica la amplitud por un factor $\rho$ tal que
+\begin{equation}
+  \rho^2 = 1-\frac{\theta^6}{72}+\frac{\theta^8}{576} < 1 \quad (0<\theta<2\sqrt{2}).
+\end{equation}
+En el problema gravitatorio ocurre algo análogo. El error proviene casi por completo de la partícula interior, cuyo radio baja de $10$ a $8.98$. Al acercarse, $\omega=\sqrt{GM/r^3}$ crece, el paso resulta relativamente más grande y el error se acelera, lo que explica la curvatura de las gráficas. Al prolongar la simulación, el paso deja de resolver la órbita y la partícula interior es expulsada artificialmente antes de $t=2000$.
+
+\subsection{Método Velocity Verlet \cite{verlet,swope}}
+\begin{align}
+  \mathbf{r}_{n+1} &= \mathbf{r}_n+h\,\mathbf{v}_n+\tfrac{h^2}{2}\mathbf{a}_n,\\
+  \mathbf{v}_{n+1} &= \mathbf{v}_n+\tfrac{h}{2}\left(\mathbf{a}_n+\mathbf{a}_{n+1}\right).
+\end{align}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{Verlet.png}
+  \caption{Energías con el método Velocity Verlet.}
+  \label{fig:verlet}
+\end{figure}
+
+La energía oscila en una banda estrecha, con error relativo máximo de $0.092\%$ y sin tendencia creciente o decreciente (Figura~\ref{fig:verlet}). La franja sólida de la gráfica se debe a las muchas oscilaciones comprimidas en el intervalo; la escala vertical muestra que su amplitud es muy pequeña.
+
+Las oscilaciones aparecen porque la órbita numérica es ligeramente excéntrica respecto a la circular: el método conserva $\tilde H$ y no exactamente $H$. Además, es reversible en el tiempo y, para fuerzas centrales por pares como estas, conserva el momento angular total (salvo redondeo).
+
+\subsection{Comparación global}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{error_energia.png}
+  \caption{Error relativo de la energía total (escala logarítmica).}
+  \label{fig:error}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Resultados con $h=0.3$ y $t\approx1000$.}
+  \label{tab:comparacion}
+  \begin{tabular}{lccc}
+    \toprule
+    & Euler & RK4 & Velocity Verlet\\
+    \midrule
+    Orden global & 1 & 4 & 2\\
+    Simpléctico & No & No & Sí\\
+    Evaluaciones de fuerza por paso & 1 & 4 & 1\textsuperscript{*}\\
+    Error relativo máximo de $E$ & $95\%$ & $5.6\%$ & $0.092\%$\\
+    Radio interior final (exacto: 10) & $\approx 2100$ & $8.98$ & $10.14$\\
+    Comportamiento de $E$ & Crece & Decrece & Oscila\\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  {\footnotesize \textsuperscript{*}Reutilizando la aceleración del paso anterior.}
+\end{table}
+
+En la Figura~\ref{fig:error}, RK4 es el más preciso al inicio, como corresponde a su orden. Sin embargo, su error se acumula y termina superando al de Verlet, que permanece acotado.
+
+\section{Conclusiones}
+El orden de un método describe cómo disminuye el error al reducir $h$ en un intervalo fijo, pero no garantiza un buen comportamiento a largo plazo. Para este sistema, Velocity Verlet es la mejor opción: con la cuarta parte de las evaluaciones de fuerza de RK4 mantiene la energía acotada y las órbitas estables. RK4 es adecuado para intervalos cortos donde se requiera alta precisión. Euler no es recomendable para dinámica orbital con este paso.
+
+\begin{thebibliography}{9}
+\bibitem{hairer} E. Hairer, C. Lubich y G. Wanner, \emph{Geometric Numerical Integration}, 2.\textsuperscript{a} ed., Springer, 2006.
+\bibitem{acta} E. Hairer, C. Lubich y G. Wanner, ``Geometric numerical integration illustrated by the Störmer--Verlet method'', \emph{Acta Numerica} 12, 399--450, 2003.
+\bibitem{verlet} L. Verlet, ``Computer experiments on classical fluids'', \emph{Physical Review} 159, 98--103, 1967.
+\bibitem{swope} W. C. Swope \emph{et al.}, ``A computer simulation method for the calculation of equilibrium constants\ldots'', \emph{J. Chem. Phys.} 76, 637--649, 1982.
+\end{thebibliography}
+\end{document}
