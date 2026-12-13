@@ -1,10 +1,6 @@
-#include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\Bodies-Verlet3D\include\Proyecto_3D.hpp"
+#include "Proyecto_3D.hpp"
 
-// 8 anillos concentricos alrededor del cuerpo central. Cada anillo es una banda delgada:
-// las particulas tienen la misma distancia horizontal R y una altura z dentro de +-Z_max
-// (no se cierra una esfera). Los cuerpos se agregan al vector en el orden de los anillos:
-// el cuerpo 1 al anillo 1, el 2 al anillo 2, ..., el 8 al anillo 8, el 9 otra vez al anillo 1, etc.
-// Todo es determinista (sin numeros aleatorios).
+
 int main(){
     const double M_central   = 1000.0;
     const double m_particula = 1e-6;    // casi sin masa (G = 1)
@@ -43,12 +39,12 @@ int main(){
     }
 
     for (Bodies& body : All_Bodies){
-        body.Inicializate_Acceleration(All_Bodies);
+        body.Initialize_Acceleration(All_Bodies);
     }
 
     std::cout << All_Bodies.size() << " cuerpos" << std::endl;
 
     // Cambia el nombre segun el metodo con el que compiles
-    Output_positions(All_Bodies, pasos, "Cuerpos_3D");
+    Output_positions(All_Bodies, pasos, "Cuerpos_3D",6);
     std::cout << "Ha compilado" << std::endl;
 }

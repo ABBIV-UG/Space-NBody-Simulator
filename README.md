@@ -121,7 +121,7 @@ int main(){
 
     // Obligatorio: aceleración inicial, con TODOS los cuerpos ya en el vector
     for (Bodies& c : cuerpos){
-        c.Inicializate_Acceleration(cuerpos);
+        c.Initialize_Acceleration(cuerpos);
     }
 
     // 5000 filas, archivo "Orbitas.csv", 6 decimales, con Energy.csv
@@ -135,7 +135,7 @@ También puedes crear cada cuerpo por separado y agregarlo con `cuerpo.add_Body(
 
 | Función | Qué hace |
 |---|---|
-| `Inicializate_Acceleration(cuerpos)` | Calcula la aceleración inicial. Euler y Verlet la necesitan antes del primer paso |
+| `Initialize_Acceleration(cuerpos)` | Calcula la aceleración inicial. Euler y Verlet la necesitan antes del primer paso |
 | `Output_positions(...)` | Ejecuta la simulación completa y escribe los CSV |
 | `Time_step(cuerpos)` | Avanza un paso. `Output_positions` ya la llama |
 | `Kinetic_energy(cuerpos)`, `Potential_energy(cuerpos)` | Energía total del sistema (funciones libres, solo 2D) |

@@ -2,8 +2,8 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
-// #include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\include\RK4.hpp"
-#include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\Bodies-Verlet3D\include\Bodies_3D.hpp"
+// #include "RK4.hpp"
+#include "Bodies_3D.hpp"
 
 Bodies::Bodies(double Mass, double X_0, double Y_0, double Z_0, double V_X_0, double V_Y_0, double V_Z_0, double h):
     mass(Mass),
@@ -15,12 +15,12 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double Z_0, double V_X_0, do
     Velocity_Z(V_Z_0),
     step(h)
     {
-     Acceletarion_x = 0.0;
-     Acceletarion_y = 0.0;
-     Acceletarion_z = 0.0;
-     Past_Acceletarion_x = 0.0;
-     Past_Acceletarion_y = 0.0;
-     Past_Acceletarion_z = 0.0;
+     Acceleration_x = 0.0;
+     Acceleration_y = 0.0;
+     Acceleration_z = 0.0;
+     Past_Acceleration_x = 0.0;
+     Past_Acceleration_y = 0.0;
+     Past_Acceleration_z = 0.0;
     }
     void Bodies::Show_state(){
         std::cout << "La posicion del planeta es de: " << Position_X << ',' << Position_Y << std::endl;
@@ -49,13 +49,13 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double Z_0, double V_X_0, do
         return 1 * other.getMass() * Distance_z(other) / (Distance(other) * Distance(other) * Distance(other));
     }
     void Bodies::Switch_Acceleration_x(){
-        Past_Acceletarion_x = Acceletarion_x;
+        Past_Acceleration_x = Acceleration_x;
     }
     void Bodies::Switch_Acceleration_y(){
-        Past_Acceletarion_y = Acceletarion_y;
+        Past_Acceleration_y = Acceleration_y;
     }
     void Bodies::Switch_Acceleration_z(){
-        Past_Acceletarion_z = Acceletarion_z;
+        Past_Acceleration_z = Acceleration_z;
     }
     double Bodies::Acceleration_total_x(std::vector<Bodies>& Body_counter){
         double Acceleration = 0.0;
@@ -66,7 +66,7 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double Z_0, double V_X_0, do
             else{
                 Acceleration += Acceleration_to_one_x(other);
             }
-        } Acceletarion_x = Acceleration;
+        } Acceleration_x = Acceleration;
         return Acceleration;
     }
     double Bodies::Acceleration_total_y(std::vector<Bodies>& Body_counter){
@@ -79,7 +79,7 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double Z_0, double V_X_0, do
                 Acceleration += Acceleration_to_one_y(other);
             }
         }
-        Acceletarion_y = Acceleration;
+        Acceleration_y = Acceleration;
         return Acceleration;
     }
     double Bodies::Acceleration_total_z(std::vector<Bodies>& Body_counter){
@@ -92,39 +92,39 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double Z_0, double V_X_0, do
                 Acceleration += Acceleration_to_one_z(other);
             }
         }
-        Acceletarion_z = Acceleration;
+        Acceleration_z = Acceleration;
         return Acceleration;
     }
-    void Bodies::Inicializate_Acceleration(std::vector<Bodies>& Body_counter){
-        Acceletarion_x = Acceleration_total_x(Body_counter);
-        Acceletarion_y = Acceleration_total_y(Body_counter);
-        Acceletarion_z = Acceleration_total_z(Body_counter);
+    void Bodies::Initialize_Acceleration(std::vector<Bodies>& Body_counter){
+        Acceleration_x = Acceleration_total_x(Body_counter);
+        Acceleration_y = Acceleration_total_y(Body_counter);
+        Acceleration_z = Acceleration_total_z(Body_counter);
     }
     void Bodies::add_Body(std::vector<Bodies>& Body_counter){
         Body_counter.push_back(*this);
     }
     double Bodies::Update_Velocity_X(){
-        Velocity_X = Velocity_X + 0.5 * step * ( Past_Acceletarion_x + Acceletarion_x);
+        Velocity_X = Velocity_X + 0.5 * step * ( Past_Acceleration_x + Acceleration_x);
         return Velocity_X;
     }
     double Bodies::Update_Velocity_Y(){
-        Velocity_Y = Velocity_Y + 0.5 * step * ( Past_Acceletarion_y + Acceletarion_y );
+        Velocity_Y = Velocity_Y + 0.5 * step * ( Past_Acceleration_y + Acceleration_y );
         return Velocity_Y;
     }
     double Bodies::Update_Velocity_Z(){
-        Velocity_Z = Velocity_Z + 0.5 * step * ( Past_Acceletarion_z + Acceletarion_z );
+        Velocity_Z = Velocity_Z + 0.5 * step * ( Past_Acceleration_z + Acceleration_z );
         return Velocity_Z;
     }
     double Bodies::Update_Position_X(){
-        this->Position_X = this->Position_X + this->step * this->Velocity_X + 0.5 * (this->Acceletarion_x * this->step * this->step);
+        this->Position_X = this->Position_X + this->step * this->Velocity_X + 0.5 * (this->Acceleration_x * this->step * this->step);
         return Position_X;
     }
     double Bodies::Update_Position_Y(){
-        this->Position_Y = this->Position_Y + this->step * this->Velocity_Y + 0.5 * (this->Acceletarion_y * this->step * this->step);
+        this->Position_Y = this->Position_Y + this->step * this->Velocity_Y + 0.5 * (this->Acceleration_y * this->step * this->step);
         return Position_Y;
     }
     double Bodies::Update_Position_Z(){
-        this->Position_Z = this->Position_Z + this->step * this->Velocity_Z + 0.5 * (this->Acceletarion_z * this->step * this->step);
+        this->Position_Z = this->Position_Z + this->step * this->Velocity_Z + 0.5 * (this->Acceleration_z * this->step * this->step);
         return Position_Z;
     }
     double Bodies::getMass(){
@@ -202,11 +202,11 @@ void Time_step(std::vector<Bodies>& Body_counter){
     }
 
 }
-void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time, std::string Output_name, int Presition){
+void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time, std::string Output_name, int Precision){
     int n = Body_counter.size();
     std::string File_name = Output_name + std::string(".csv");
     std::ofstream archivo(File_name);
-    archivo << std::fixed << std::setprecision(Presition);
+    archivo << std::fixed << std::setprecision(Precision);
 
     if (!archivo.is_open()) {
         std::cout << "No se pudo crear el archivo\n";}

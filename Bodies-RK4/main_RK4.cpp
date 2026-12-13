@@ -1,4 +1,4 @@
-#include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\Bodies-RK4\include\Proyecto.hpp"
+#include "Proyecto.hpp"
 #include <fstream>
 #include <iomanip>
 
@@ -229,7 +229,7 @@ Asteroide_98.add_Body(All_Bodies);
 Asteroide_99.add_Body(All_Bodies);
 Asteroide_100.add_Body(All_Bodies);
     for (Bodies& other : All_Bodies){
-        other.Inicializate_Acceleration(All_Bodies);
+        other.Initialize_Acceleration(All_Bodies);
     }
 
     std::cout << All_Bodies.size() << std::endl;

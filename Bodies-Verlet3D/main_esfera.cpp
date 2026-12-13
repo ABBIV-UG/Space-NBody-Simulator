@@ -1,4 +1,4 @@
-#include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\Bodies-Verlet3D\include\Proyecto_3D.hpp"
+#include "Proyecto_3D.hpp"
 
 // "Nube esferica": un cuerpo central y N particulas en orbita circular alrededor de el.
 // Cada particula tiene su propio plano orbital, repartidos uniformemente en todas las
@@ -53,7 +53,7 @@ int main(){
     }
 
     for (Bodies& body : All_Bodies){
-        body.Inicializate_Acceleration(All_Bodies);
+        body.Initialize_Acceleration(All_Bodies);
     }
 
     std::cout << All_Bodies.size() << " cuerpos" << std::endl;

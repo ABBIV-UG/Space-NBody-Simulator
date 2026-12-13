@@ -1,4 +1,4 @@
-#include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\Bodies-Euler\include\Proyecto.hpp"
+#include "Proyecto.hpp"
 
 // "Galaxia espiral": un cuerpo central y 6 brazos de particulas en orbita circular.
 // En la solucion exacta cada particula permanece SIEMPRE a la misma distancia del centro,
@@ -27,7 +27,7 @@ int main(){
     }
 
     for (Bodies& body : All_Bodies){
-        body.Inicializate_Acceleration(All_Bodies);
+        body.Initialize_Acceleration(All_Bodies);
     }
 
     // Cambia el nombre según el método con el que compiles

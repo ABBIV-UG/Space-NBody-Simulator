@@ -1,4 +1,4 @@
-// #include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\include\RK4.hpp"
+// #include "RK4.hpp"
 #include <vector>
 #include <string>
 
@@ -13,12 +13,12 @@ class Bodies{
         double Velocity_X;
         double Velocity_Y;
         double Velocity_Z;
-        double Acceletarion_x;
-        double Acceletarion_y;
-        double Acceletarion_z;
-        double Past_Acceletarion_x;
-        double Past_Acceletarion_y;
-        double Past_Acceletarion_z;
+        double Acceleration_x;
+        double Acceleration_y;
+        double Acceleration_z;
+        double Past_Acceleration_x;
+        double Past_Acceleration_y;
+        double Past_Acceleration_z;
         double step;
         void Show_state();
         double Distance(Bodies other);
@@ -34,7 +34,7 @@ class Bodies{
         double Acceleration_total_x(std::vector<Bodies>& Body_counter);
         double Acceleration_total_y(std::vector<Bodies>& Body_counter);
         double Acceleration_total_z(std::vector<Bodies>& Body_counter);
-        void Inicializate_Acceleration(std::vector<Bodies>& Body_counter);
+        void Initialize_Acceleration(std::vector<Bodies>& Body_counter);
         void add_Body(std::vector<Bodies>& Body_counter);
         double getMass();
         double getPosition_X();
@@ -57,4 +57,4 @@ class Bodies{
     };
 
 void Time_step(std::vector<Bodies>& Body_counter);
-void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time=100000, std::string Output_name="Cuerpos3D", int Presition=12);
+void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time=100000, std::string Output_name="Cuerpos3D", int Precision=12);

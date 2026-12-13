@@ -2,7 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
-#include "C:\Users\mrroy\Desktop\Abraham\Universidad\Semestre III\Metodos Numericos\Programas-Metodos-Numericos\Problema_3_cuerpos\Bodies-Verlet\include\Bodies.hpp"
+#include "Bodies.hpp"
 
 Bodies::Bodies(double Mass, double X_0, double Y_0, double V_X_0, double V_Y_0, double h):
     mass(Mass),
@@ -12,10 +12,10 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double V_X_0, double V_Y_0, 
     Velocity_Y(V_Y_0),
     step(h)
     {
-     Acceletarion_y = 0.0;
-     Acceletarion_x = 0.0;
-     Past_Acceletarion_x = 0.0;
-     Past_Acceletarion_y = 0.0;
+     Acceleration_y = 0.0;
+     Acceleration_x = 0.0;
+     Past_Acceleration_x = 0.0;
+     Past_Acceleration_y = 0.0;
     }
     void Bodies::Show_state(){
         std::cout << "La posicion del planeta es de: " << Position_X << ',' << Position_Y << std::endl;
@@ -38,10 +38,10 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double V_X_0, double V_Y_0, 
         return 1 * other.getMass() * Distance_y(other) / (Distance(other) * Distance(other) * Distance(other));
     }
     void Bodies::Switch_Acceleration_x(){
-        Past_Acceletarion_x = Acceletarion_x;
+        Past_Acceleration_x = Acceleration_x;
     }
     void Bodies::Switch_Acceleration_y(){
-        Past_Acceletarion_y = Acceletarion_y;
+        Past_Acceleration_y = Acceleration_y;
     }
     double Bodies::Acceleration_total_x(std::vector<Bodies>& Body_counter){
         double Acceleration = 0.0;
@@ -52,7 +52,7 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double V_X_0, double V_Y_0, 
             else{
                 Acceleration += Acceleration_to_one_x(other);
             }
-        } Acceletarion_x = Acceleration;
+        } Acceleration_x = Acceleration;
         return Acceleration;
     }
     double Bodies::Acceleration_total_y(std::vector<Bodies>& Body_counter){
@@ -65,12 +65,12 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double V_X_0, double V_Y_0, 
                 Acceleration += Acceleration_to_one_y(other);
             }
         }
-        Acceletarion_y = Acceleration;
+        Acceleration_y = Acceleration;
         return Acceleration;
     }
-    void Bodies::Inicializate_Acceleration(std::vector<Bodies>& Body_counter){
-        Acceletarion_x = Acceleration_total_x(Body_counter);
-        Acceletarion_y = Acceleration_total_y(Body_counter);
+    void Bodies::Initialize_Acceleration(std::vector<Bodies>& Body_counter){
+        Acceleration_x = Acceleration_total_x(Body_counter);
+        Acceleration_y = Acceleration_total_y(Body_counter);
     }
     double Bodies::Angle(Bodies other){
         return std::atan((getPosition_Y() - other.getPosition_Y()) / (getPosition_X() - other.getPosition_X()));
@@ -79,19 +79,19 @@ Bodies::Bodies(double Mass, double X_0, double Y_0, double V_X_0, double V_Y_0, 
         Body_counter.push_back(*this);
     }
     double Bodies::Update_Velocity_X(){
-        Velocity_X = Velocity_X + 0.5 * step * ( Past_Acceletarion_x + Acceletarion_x);
+        Velocity_X = Velocity_X + 0.5 * step * ( Past_Acceleration_x + Acceleration_x);
         return Velocity_X;
     }
     double Bodies::Update_Velocity_Y(){
-        Velocity_Y = Velocity_Y + 0.5 * step * ( Past_Acceletarion_y + Acceletarion_y );
+        Velocity_Y = Velocity_Y + 0.5 * step * ( Past_Acceleration_y + Acceleration_y );
         return Velocity_Y;
     }
     double Bodies::Update_Position_X(){
-        this->Position_X = this->Position_X + this->step * this->Velocity_X + 0.5 * (this->Acceletarion_x * this->step * this->step);
+        this->Position_X = this->Position_X + this->step * this->Velocity_X + 0.5 * (this->Acceleration_x * this->step * this->step);
         return Position_X;
     }
     double Bodies::Update_Position_Y(){
-        this->Position_Y = this->Position_Y + this->step * this->Velocity_Y + 0.5 * (this->Acceletarion_y * this->step * this->step);
+        this->Position_Y = this->Position_Y + this->step * this->Velocity_Y + 0.5 * (this->Acceleration_y * this->step * this->step);
         return Position_Y;
     }
     double Bodies::getMass(){
@@ -168,14 +168,14 @@ void Time_step(std::vector<Bodies>& Body_counter){
     }
 }
 
-void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time, std::string Output_name, int Presition, bool Output_energy){
+void Output_positions(std::vector<Bodies>& Body_counter, int Simulation_time, std::string Output_name, int Precision, bool Output_energy){
     int n = Body_counter.size();
     std::string File_name = Output_name + std::string(".csv");
     std::ofstream archivo(File_name);
-    archivo << std::fixed << std::setprecision(Presition);
+    archivo << std::fixed << std::setprecision(Precision);
     if (Output_energy){
     std::ofstream archivo_energy("Energy.csv");
-    archivo_energy << std::fixed << std::setprecision(Presition);
+    archivo_energy << std::fixed << std::setprecision(Precision);
 
     if (!archivo.is_open()) {
         std::cout << "No se pudo crear el archivo\n";}
